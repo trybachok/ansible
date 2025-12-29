@@ -1,0 +1,14 @@
+services:
+  nginx-server:
+    build: .
+    container_name: nginx-server
+    ports:
+      - "2221:22"
+      - "8081:80"
+
+  apache-server:
+    build: .
+    container_name: apache-server
+    ports:
+      - "2222:22"
+      - "8082:80"

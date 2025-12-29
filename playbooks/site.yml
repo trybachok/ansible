@@ -1,0 +1,11 @@
+- name: Deploy Nginx on nginx containers
+  hosts: nginx_servers
+  become: true
+  roles:
+    - nginx
+
+- name: Deploy Apache on apache containers
+  hosts: apache_servers
+  become: true
+  roles:
+    - apache

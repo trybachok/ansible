@@ -1,0 +1,45 @@
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+    update_cache: true
+
+- name: Create web root
+  file:
+    path: "{{ nginx_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: Create index page
+  copy:
+    dest: "{{ nginx_root }}/index.html"
+    content: |
+      <h1>Nginx is up</h1>
+      <p>Host: {{ inventory_hostname }}</p>
+    owner: www-data
+    group: www-data
+    mode: "0644"
+
+- name: Configure Nginx default site
+  template:
+    src: default.conf.j2
+    dest: /etc/nginx/sites-available/default
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Validate nginx config
+  command: nginx -t
+  changed_when: false
+
+- name: Ensure nginx is running (Docker-friendly)
+  shell: |
+    if pgrep -x nginx >/dev/null; then
+      echo "nginx already running"
+    else
+      nginx
+      echo "nginx started"
+    fi
+  register: nginx_start
+  changed_when: "'nginx started' in nginx_start.stdout"

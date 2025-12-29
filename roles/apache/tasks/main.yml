@@ -1,0 +1,48 @@
+- name: Install Apache
+  apt:
+    name: apache2
+    state: present
+    update_cache: true
+
+- name: Create web root
+  file:
+    path: /var/www/apache-site
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: Create index page
+  copy:
+    dest: /var/www/apache-site/index.html
+    content: |
+      <h1>Apache is up</h1>
+      <p>Host: {{ inventory_hostname }}</p>
+    owner: www-data
+    group: www-data
+    mode: "0644"
+
+- name: Configure Apache default vhost
+  copy:
+    dest: /etc/apache2/sites-available/000-default.conf
+    mode: "0644"
+    content: |
+      <VirtualHost *:80>
+          ServerName localhost
+          DocumentRoot /var/www/apache-site
+
+          <Directory /var/www/apache-site>
+              Require all granted
+              AllowOverride All
+          </Directory>
+
+          ErrorLog ${APACHE_LOG_DIR}/error.log
+          CustomLog ${APACHE_LOG_DIR}/access.log combined
+      </VirtualHost>
+  notify: Reload apache
+
+- name: Ensure Apache is started and enabled
+  service:
+    name: apache2
+    state: started
+    enabled: true

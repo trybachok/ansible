@@ -1,0 +1,3 @@
+nginx_root: /var/www/nginx-site
+nginx_listen_port: 80
+nginx_server_name: _
